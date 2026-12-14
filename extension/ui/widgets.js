@@ -3,6 +3,7 @@
 // Small St widget factories so views read as layout, not boilerplate.
 
 import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
@@ -74,10 +75,20 @@ export function card(title, value = '', level = null) {
     return box;
 }
 
+// The fill's width is set from the track's width, so the track must not
+// request width from it: at 100% that would pin the track (and the whole
+// list) to the widest size it was ever given.
+const BarTrack = GObject.registerClass(
+class OpsdeckBarTrack extends St.BoxLayout {
+    vfunc_get_preferred_width(_forHeight) {
+        return [0, 0];
+    }
+});
+
 /** Horizontal usage bar; `level` is ok | warn | critical. */
 export function usageBar(pct, level) {
     // A box packs from the start, so the fill grows from the left edge.
-    const track = hbox({style_class: 'opsdeck-bar', x_expand: true});
+    const track = new BarTrack({style_class: 'opsdeck-bar', x_expand: true});
     // No y_expand here: expand flags propagate to ancestors, and the bar
     // would swell to fill any spare height in its card. A horizontal box
     // already stretches the fill to the track's height.
